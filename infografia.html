@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lámpara de Lava Casera</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&amp;family=Source+Sans+3:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes lavaFloat {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+      50% { transform: translateY(-30px) scale(1.1); opacity: 1; }
+    }
+    @keyframes lavaFloat2 {
+      0%, 100% { transform: translateY(0) scale(1.05); opacity: 0.5; }
+      50% { transform: translateY(-50px) scale(0.95); opacity: 0.8; }
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(100%) scale(0.5); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-100%) scale(1.2); opacity: 0; }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.15); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 53, 0.3); }
+    }
+    .animate-fade-in-up {
+      animation: fadeInUp 0.7s ease-out both;
+    }
+    .animate-lava { animation: lavaFloat 6s ease-in-out infinite; }
+    .animate-lava2 { animation: lavaFloat2 8s ease-in-out infinite 1s; }
+    .animate-bubble { animation: bubbleRise 4s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+
+    .lava-bg {
+      background: linear-gradient(135deg, #0f0c29 0%, #1a1333 30%, #24243e 60%, #0f0c29 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-warm {
+      background: rgba(255, 107, 53, 0.06);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 107, 53, 0.15);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #ff6b35, #f7c948, #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .step-connector::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 44px;
+      bottom: -12px;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(255,107,53,0.4), rgba(255,107,53,0.05));
+    }
+    .material-item:hover {
+      transform: translateX(6px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .objective-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 107, 53, 0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-wrapper" class="w-full h-full overflow-auto lava-bg text-white"><!-- Floating Lava Blobs Background -->
+   <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <div class="animate-lava absolute top-1/4 left-1/6 w-32 h-32 rounded-full" style="background: radial-gradient(circle, rgba(255,107,53,0.25), transparent 70%);"></div>
+    <div class="animate-lava2 absolute top-1/2 right-1/5 w-48 h-48 rounded-full" style="background: radial-gradient(circle, rgba(247,201,72,0.15), transparent 70%);"></div>
+    <div class="animate-lava absolute bottom-1/4 left-1/3 w-24 h-24 rounded-full" style="background: radial-gradient(circle, rgba(255,107,53,0.2), transparent 70%); animation-delay: 2s;"></div>
+    <div class="animate-lava2 absolute top-3/4 right-1/3 w-36 h-36 rounded-full" style="background: radial-gradient(circle, rgba(247,201,72,0.12), transparent 70%); animation-delay: 3s;"></div>
+    <div class="animate-bubble absolute bottom-0 left-1/4 w-4 h-4 rounded-full bg-orange-400/20"></div>
+    <div class="animate-bubble absolute bottom-0 left-2/3 w-3 h-3 rounded-full bg-yellow-400/15" style="animation-delay: 1.5s;"></div>
+    <div class="animate-bubble absolute bottom-0 left-1/2 w-5 h-5 rounded-full bg-orange-300/15" style="animation-delay: 3s;"></div>
+   </div>
+   <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12"><!-- Header -->
+    <header class="text-center mb-16 animate-fade-in-up"><!-- Lava Lamp SVG Icon -->
+     <div class="mx-auto mb-6 w-20 h-20 flex items-center justify-center">
+      <svg viewbox="0 0 80 100" class="w-full h-full drop-shadow-lg" aria-hidden="true"><defs>
+        <lineargradient id="lavaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+         <stop offset="0%" style="stop-color:#f7c948;stop-opacity:0.9" />
+         <stop offset="100%" style="stop-color:#ff6b35;stop-opacity:1" />
+        </lineargradient>
+        <lineargradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:rgba(255,255,255,0.15)" />
+         <stop offset="100%" style="stop-color:rgba(255,255,255,0.03)" />
+        </lineargradient>
+       </defs> <!-- Base --> <rect x="20" y="88" width="40" height="8" rx="3" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" stroke-width="1" /> <!-- Bottle --> <path d="M28 88 Q25 70 25 50 Q25 15 40 8 Q55 15 55 50 Q55 70 52 88 Z" fill="url(#glassGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" /> <!-- Lava blobs --> <ellipse cx="40" cy="75" rx="10" ry="8" fill="url(#lavaGrad)" opacity="0.9">
+        <animate attributename="ry" values="8;6;8" dur="3s" repeatcount="indefinite" />
+       </ellipse> <ellipse cx="38" cy="50" rx="7" ry="9" fill="url(#lavaGrad)" opacity="0.7">
+        <animate attributename="cy" values="50;42;50" dur="4s" repeatcount="indefinite" />
+        <animate attributename="rx" values="7;5;7" dur="4s" repeatcount="indefinite" />
+       </ellipse> <ellipse cx="42" cy="30" rx="5" ry="6" fill="url(#lavaGrad)" opacity="0.5">
+        <animate attributename="cy" values="30;24;30" dur="5s" repeatcount="indefinite" />
+       </ellipse> <!-- Cap --> <rect x="35" y="4" width="10" height="6" rx="2" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
+      </svg>
+     </div>
+     <h1 id="main-title" class="font-display text-4xl sm:text-5xl lg:text-6xl font-800 gradient-text mb-3 tracking-tight">Lámpara de Lava Casera</h1>
+     <p id="main-subtitle" class="font-body text-lg sm:text-xl text-white/50 font-300 tracking-widest uppercase">Física en Movimiento</p>
+     <div class="mt-6 w-24 h-0.5 mx-auto bg-gradient-to-r from-transparent via-orange-400/50 to-transparent"></div>
+    </header><!-- Quote Section -->
+    <section class="mb-14 animate-fade-in-up" style="animation-delay: 0.1s;" aria-label="Cita célebre">
+     <div class="glass-card-warm rounded-2xl p-6 sm:p-8 text-center animate-pulse-glow"><i data-lucide="quote" class="w-8 h-8 mx-auto mb-4 text-orange-400/60"></i>
+      <blockquote>
+       <p id="quote-text" class="font-display text-lg sm:text-xl text-white/80 italic leading-relaxed">«Lo que sabemos es una gota de agua; lo que ignoramos es el océano.»</p>
+      </blockquote>
+      <p id="quote-author" class="mt-4 text-sm text-orange-300/70 font-body font-500 tracking-wide">— Sir Isaac Newton</p>
+     </div>
+    </section><!-- Materials & Procedure Grid -->
+    <section class="mb-14 grid md:grid-cols-2 gap-6" aria-label="Materiales y procedimiento"><!-- Materials -->
+     <div class="glass-card rounded-2xl p-6 sm:p-8 animate-fade-in-up" style="animation-delay: 0.2s;">
+      <div class="flex items-center gap-3 mb-6">
+       <div class="w-10 h-10 rounded-xl bg-orange-500/15 flex items-center justify-center"><i data-lucide="beaker" class="w-5 h-5 text-orange-400"></i>
+       </div>
+       <h2 class="font-display text-xl font-700 text-white/90">Materiales</h2>
+      </div>
+      <ul class="space-y-2" role="list">
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Recipiente transparente alto</span></li>
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Agua (1/4 del recipiente)</span></li>
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Aceite vegetal (hasta llenar)</span></li>
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Colorante alimentario líquido</span></li>
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Pastillas efervescentes</span></li>
+       <li class="material-item flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-default"><i data-lucide="chevron-right" class="w-4 h-4 text-orange-400/60 flex-shrink-0"></i> <span class="font-body text-white/70 text-sm">Linterna (opcional)</span></li>
+      </ul>
+     </div><!-- Procedure -->
+     <div class="glass-card rounded-2xl p-6 sm:p-8 animate-fade-in-up" style="animation-delay: 0.3s;">
+      <div class="flex items-center gap-3 mb-6">
+       <div class="w-10 h-10 rounded-xl bg-yellow-500/15 flex items-center justify-center"><i data-lucide="list" class="w-5 h-5 text-yellow-400"></i>
+       </div>
+       <h2 class="font-display text-xl font-700 text-white/90">Procedimiento</h2>
+      </div>
+      <ol class="space-y-4" role="list">
+       <li class="relative step-connector">
+        <div class="flex items-start gap-4">
+         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500/30 to-yellow-500/20 flex items-center justify-center flex-shrink-0 border border-orange-400/20"><span class="font-display text-sm font-700 text-orange-300">1</span>
+         </div>
+         <p class="font-body text-white/70 text-sm pt-2 leading-relaxed">Vierte el agua en el recipiente hasta 1/4 de su capacidad.</p>
+        </div></li>
+       <li class="relative step-connector">
+        <div class="flex items-start gap-4">
+         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500/30 to-yellow-500/20 flex items-center justify-center flex-shrink-0 border border-orange-400/20"><span class="font-display text-sm font-700 text-orange-300">2</span>
+         </div>
+         <p class="font-body text-white/70 text-sm pt-2 leading-relaxed">Llénalo casi por completo con el aceite vegetal.</p>
+        </div></li>
+       <li class="relative step-connector">
+        <div class="flex items-start gap-4">
+         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500/30 to-yellow-500/20 flex items-center justify-center flex-shrink-0 border border-orange-400/20"><span class="font-display text-sm font-700 text-orange-300">3</span>
+         </div>
+         <p class="font-body text-white/70 text-sm pt-2 leading-relaxed">Añade el colorante y espera a que caiga al fondo.</p>
+        </div></li>
+       <li class="relative">
+        <div class="flex items-start gap-4">
+         <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500/30 to-yellow-500/20 flex items-center justify-center flex-shrink-0 border border-orange-400/20"><span class="font-display text-sm font-700 text-orange-300">4</span>
+         </div>
+         <p class="font-body text-white/70 text-sm pt-2 leading-relaxed">Introduce la pastilla efervescente y apaga la luz.</p>
+        </div></li>
+      </ol>
+     </div>
+    </section><!-- Hydrostatics Central Section -->
+    <section class="mb-14 animate-fade-in-up" style="animation-delay: 0.4s;" aria-label="Hidrostática">
+     <div class="glass-card-warm rounded-2xl p-6 sm:p-10">
+      <div class="text-center mb-8">
+       <div class="w-14 h-14 rounded-2xl bg-orange-500/15 flex items-center justify-center mx-auto mb-4"><i data-lucide="droplet" class="w-7 h-7 text-orange-400"></i>
+       </div>
+       <h2 class="font-display text-2xl sm:text-3xl font-700 gradient-text mb-3">Hidrostática</h2>
+       <p class="font-body text-white/60 text-sm max-w-xl mx-auto leading-relaxed">Es la rama de la física que estudia los fluidos en estado de equilibrio. En este experimento, es la protagonista absoluta.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5">
+       <div class="glass-card rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-3"><i data-lucide="info" class="w-5 h-5 text-yellow-400/80"></i>
+         <h3 class="font-display text-base font-600 text-white/85">Densidad e Inmiscibilidad</h3>
+        </div>
+        <p class="font-body text-white/55 text-sm leading-relaxed">El agua es más densa que el aceite y poseen polaridades distintas, lo que impide que se mezclen y crea capas definidas.</p>
+       </div>
+       <div class="glass-card rounded-xl p-5">
+        <div class="flex items-center gap-3 mb-3"><i data-lucide="info" class="w-5 h-5 text-yellow-400/80"></i>
+         <h3 class="font-display text-base font-600 text-white/85">Principio de Arquímedes</h3>
+        </div>
+        <p class="font-body text-white/55 text-sm leading-relaxed">Al adherirse el CO₂ al agua, el volumen aumenta y la densidad disminuye. El fluido experimenta un empuje ascendente superior a su peso.</p>
+       </div>
+      </div>
+     </div>
+    </section><!-- Thermodynamics & Hydrodynamics -->
+    <section class="mb-14 grid md:grid-cols-2 gap-6" aria-label="Termodinámica e Hidrodinámica">
+     <div class="glass-card rounded-2xl p-6 sm:p-8 animate-fade-in-up" style="animation-delay: 0.5s;">
+      <div class="flex items-center gap-3 mb-5">
+       <div class="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center"><i data-lucide="thermometer-sun" class="w-5 h-5 text-red-400"></i>
+       </div>
+       <h2 class="font-display text-xl font-700 text-white/90">Termodinámica</h2>
+      </div>
+      <p class="font-body text-white/60 text-sm leading-relaxed">En las lámparas reales, el calor dilata la cera disminuyendo su densidad (<em class="text-orange-300/80">Convección</em>). En nuestro modelo, la reacción química simula este cambio de densidad sin necesidad de calor externo.</p>
+     </div>
+     <div class="glass-card rounded-2xl p-6 sm:p-8 animate-fade-in-up" style="animation-delay: 0.6s;">
+      <div class="flex items-center gap-3 mb-5">
+       <div class="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center"><i data-lucide="wind" class="w-5 h-5 text-blue-400"></i>
+       </div>
+       <h2 class="font-display text-xl font-700 text-white/90">Hidrodinámica</h2>
+      </div>
+      <p class="font-body text-white/60 text-sm leading-relaxed">Estudia el movimiento de los fluidos. Aquí observamos la <em class="text-orange-300/80">Viscosidad</em> del aceite, que frena las burbujas permitiendo que suban con una cadencia hipnótica y suave.</p>
+     </div>
+    </section><!-- Objectives -->
+    <section class="mb-14 animate-fade-in-up" style="animation-delay: 0.7s;" aria-label="Objetivos de la práctica">
+     <div class="text-center mb-8">
+      <div class="flex items-center justify-center gap-3 mb-3"><i data-lucide="target" class="w-6 h-6 text-orange-400"></i>
+       <h2 class="font-display text-2xl sm:text-3xl font-700 text-white/90">Objetivos de la Práctica</h2>
+      </div>
+     </div>
+     <div class="grid sm:grid-cols-2 gap-4">
+      <div class="objective-card glass-card rounded-xl p-5 transition-all duration-300 cursor-default">
+       <div class="flex items-center gap-3 mb-2"><i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400/70"></i>
+        <h3 class="font-display text-base font-600 text-orange-300/90">Densidad</h3>
+       </div>
+       <p class="font-body text-white/55 text-sm leading-relaxed">Cómo la masa y el volumen determinan la flotación.</p>
+      </div>
+      <div class="objective-card glass-card rounded-xl p-5 transition-all duration-300 cursor-default">
+       <div class="flex items-center gap-3 mb-2"><i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400/70"></i>
+        <h3 class="font-display text-base font-600 text-orange-300/90">Polaridad</h3>
+       </div>
+       <p class="font-body text-white/55 text-sm leading-relaxed">Por qué el agua y el aceite no pueden mezclarse.</p>
+      </div>
+      <div class="objective-card glass-card rounded-xl p-5 transition-all duration-300 cursor-default">
+       <div class="flex items-center gap-3 mb-2"><i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400/70"></i>
+        <h3 class="font-display text-base font-600 text-orange-300/90">Arquímedes</h3>
+       </div>
+       <p class="font-body text-white/55 text-sm leading-relaxed">La fuerza de empuje que sufren los cuerpos en un fluido.</p>
+      </div>
+      <div class="objective-card glass-card rounded-xl p-5 transition-all duration-300 cursor-default">
+       <div class="flex items-center gap-3 mb-2"><i data-lucide="lightbulb" class="w-5 h-5 text-yellow-400/70"></i>
+        <h3 class="font-display text-base font-600 text-orange-300/90">Viscosidad</h3>
+       </div>
+       <p class="font-body text-white/55 text-sm leading-relaxed">La resistencia de un fluido a fluir o deformarse.</p>
+      </div>
+     </div>
+    </section><!-- Conclusion -->
+    <section class="mb-14 animate-fade-in-up" style="animation-delay: 0.8s;" aria-label="Conclusión">
+     <div class="glass-card-warm rounded-2xl p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-4"><i data-lucide="check-circle-2" class="w-6 h-6 text-green-400/80"></i>
+       <h2 class="font-display text-xl sm:text-2xl font-700 text-white/90">Conclusión</h2>
+      </div>
+      <p id="conclusion-text" class="font-body text-white/65 text-sm sm:text-base leading-relaxed">La lámpara de lava es una demostración magistral de cómo la Hidrostática gobierna el equilibrio de las capas, mientras que cambios sutiles en la densidad (provocados por el gas o el calor) activan fuerzas de flotabilidad que vencen a la gravedad. Es un ejemplo vivo de la armonía entre la química y la física de fluidos.</p>
+     </div>
+    </section><!-- References -->
+    <footer class="animate-fade-in-up pb-8" style="animation-delay: 0.9s;" aria-label="Referencias bibliográficas">
+     <div class="glass-card rounded-2xl p-6 sm:p-8">
+      <h2 class="font-display text-xs font-700 tracking-widest text-white/40 uppercase mb-4">Referencias Bibliográficas</h2>
+      <ul class="space-y-2 font-body text-white/40 text-xs leading-relaxed">
+       <li>Sears, F. W., &amp; Zemansky, M. W. (2013). <em>Física Universitaria</em> (Vol. 1). Pearson.</li>
+       <li>Hewitt, P. G. (2007). <em>Física Conceptual</em>. Pearson Educación.</li>
+       <li>Halliday, D., Resnick, R., &amp; Walker, J. (2014). <em>Fundamentos de Física</em>. Wiley.</li>
+      </ul>
+     </div>
+    </footer>
+   </div>
+  </div>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Default configuration
+    const defaultConfig = {
+      // Colors (5 max)
+      background_color: '#0f0c29',
+      surface_color: '#1a1a3e',
+      text_color: '#e8e8f0',
+      primary_action_color: '#ff6b35',
+      secondary_action_color: '#f7c948',
+      // Font
+      font_family: 'Playfair Display',
+      font_size: 16,
+      // Editable text
+      main_title: 'Lámpara de Lava Casera',
+      main_subtitle: 'Física en Movimiento',
+      quote_text: '«Lo que sabemos es una gota de agua; lo que ignoramos es el océano.»',
+      quote_author: '— Sir Isaac Newton',
+      conclusion_text: 'La lámpara de lava es una demostración magistral de cómo la Hidrostática gobierna el equilibrio de las capas, mientras que cambios sutiles en la densidad (provocados por el gas o el calor) activan fuerzas de flotabilidad que vencen a la gravedad. Es un ejemplo vivo de la armonía entre la química y la física de fluidos.'
+    };
+
+    function applyConfig(config) {
+      const c = { ...defaultConfig, ...config };
+
+      // Apply text
+      const titleEl = document.getElementById('main-title');
+      if (titleEl) titleEl.textContent = c.main_title || defaultConfig.main_title;
+
+      const subtitleEl = document.getElementById('main-subtitle');
+      if (subtitleEl) subtitleEl.textContent = c.main_subtitle || defaultConfig.main_subtitle;
+
+      const quoteEl = document.getElementById('quote-text');
+      if (quoteEl) quoteEl.textContent = c.quote_text || defaultConfig.quote_text;
+
+      const authorEl = document.getElementById('quote-author');
+      if (authorEl) authorEl.textContent = c.quote_author || defaultConfig.quote_author;
+
+      const conclusionEl = document.getElementById('conclusion-text');
+      if (conclusionEl) conclusionEl.textContent = c.conclusion_text || defaultConfig.conclusion_text;
+
+      // Apply colors
+      const bgColor = c.background_color || defaultConfig.background_color;
+      const surfaceColor = c.surface_color || defaultConfig.surface_color;
+      const textColor = c.text_color || defaultConfig.text_color;
+      const primaryColor = c.primary_action_color || defaultConfig.primary_action_color;
+      const secondaryColor = c.secondary_action_color || defaultConfig.secondary_action_color;
+
+      const wrapper = document.getElementById('app-wrapper');
+      if (wrapper) {
+        wrapper.style.background = `linear-gradient(135deg, ${bgColor} 0%, ${surfaceColor} 50%, ${bgColor} 100%)`;
+        wrapper.style.color = textColor;
+      }
+
+      // Apply gradient text to title
+      if (titleEl) {
+        titleEl.style.background = `linear-gradient(135deg, ${primaryColor}, ${secondaryColor}, ${primaryColor})`;
+        titleEl.style.webkitBackgroundClip = 'text';
+        titleEl.style.webkitTextFillColor = 'transparent';
+        titleEl.style.backgroundClip = 'text';
+      }
+
+      // Apply primary color to icons and accents
+      document.querySelectorAll('.text-orange-400, .text-orange-300, [class*="text-orange"]').forEach(el => {
+        // Only style Lucide-generated SVGs and specific accent elements
+        if (el.tagName === 'svg' || el.closest('svg')) {
+          el.style.color = primaryColor;
+        }
+      });
+
+      // Apply secondary color to secondary accents
+      document.querySelectorAll('.text-yellow-400, [class*="text-yellow"]').forEach(el => {
+        if (el.tagName === 'svg' || el.closest('svg')) {
+          el.style.color = secondaryColor;
+        }
+      });
+
+      // Apply font
+      const customFont = c.font_family || defaultConfig.font_family;
+      const displayStack = `${customFont}, Georgia, serif`;
+      const bodyStack = `"Source Sans 3", system-ui, sans-serif`;
+
+      document.querySelectorAll('.font-display, h1, h2, h3').forEach(el => {
+        el.style.fontFamily = displayStack;
+      });
+
+      document.querySelectorAll('.font-body, p, li, span, em').forEach(el => {
+        el.style.fontFamily = bodyStack;
+      });
+
+      // Apply font size proportionally
+      const baseSize = c.font_size || defaultConfig.font_size;
+      document.querySelectorAll('h1').forEach(el => el.style.fontSize = `${baseSize * 2.8}px`);
+      document.querySelectorAll('h2').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+      document.querySelectorAll('h3').forEach(el => el.style.fontSize = `${baseSize * 1.1}px`);
+      document.querySelectorAll('.font-body p, .font-body li, p.font-body').forEach(el => el.style.fontSize = `${baseSize * 0.9}px`);
+    }
+
+    // Element SDK initialization
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['main_title', config.main_title || defaultConfig.main_title],
+          ['main_subtitle', config.main_subtitle || defaultConfig.main_subtitle],
+          ['quote_text', config.quote_text || defaultConfig.quote_text],
+          ['quote_author', config.quote_author || defaultConfig.quote_author],
+          ['conclusion_text', config.conclusion_text || defaultConfig.conclusion_text]
+        ])
+      });
+    }
+
+    // Apply defaults on load
+    applyConfig(defaultConfig);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dd4fb43e22d9876',t:'MTc3MzY3NjkzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
